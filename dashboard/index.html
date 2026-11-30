@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — sealed snapshot 2026-11-14</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="badge" aria-hidden="true"><span class="ring"></span><span class="dot"></span></div>
+  <div class="title">
+    <h1>Token Launch Radar</h1>
+    <p id="subtitle">Sealed snapshot · 758 protocols · offline</p>
+  </div>
+  <div class="offline">OFFLINE · NO NETWORK</div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="panels">
+  <div class="panel">
+    <h2>Model v3 — <code>computeImpliedValue</code></h2>
+    <p class="formula">implied = round(√TVL × 5000 × growth × maturity × chain), clamped to [1, 10<sup>14</sup>]</p>
+    <ul class="factors">
+      <li><b>Growth</b> — 1 + clamp(7d%, −60, 120) / 100 × (0.55 up / 1.10 down) → [0.34, 1.66]. Falls are punished twice as hard as rises are rewarded.</li>
+      <li><b>Maturity</b> — 0.55 + min(age, 1095) / 1095 × 0.45 → [0.55, 1.00]. Age is listed_at → snapshot date in UTC days; missing listed_at counts as 365 days.</li>
+      <li><b>Chains</b> — 1.00 + 0.03 × min(chains − 1, 6) → [1.00, 1.18]. Seven chains cap the bonus.</li>
+    </ul>
+    <p class="why">Why √TVL: linear TVL turns a 100× TVL gap into a 100× value gap, so fundamentals can only nudge ranks; log<sub>10</sub>(TVL) squeezes a 456× span into 1.39× and erases size. √TVL compresses 100× to 10×, so growth, maturity and chain factors can actually reorder the board. No protocol name or slug is ever special-cased: every value derives from the snapshot's ten fields alone.</p>
+  </div>
+  <div class="panel">
+    <h2>Category mix <span class="sub" id="mixsub"></span></h2>
+    <div id="dist" class="dist"></div>
+    <p class="note">Teal = watchlist, amber = early. Bars recompute with the filters below.</p>
+  </div>
+</section>
+
+<section class="filters">
+  <div class="group" id="viewGroup">
+    <button data-view="board" class="on">Board</button>
+    <button data-view="live">Live Tokens</button>
+  </div>
+  <div class="group" id="tierGroup">
+    <button data-tier="all" class="on">All</button>
+    <button data-tier="watchlist">Watchlist</button>
+    <button data-tier="early">Early</button>
+  </div>
+  <select id="catSel" aria-label="Category"></select>
+  <select id="chainSel" aria-label="Chain"></select>
+  <input id="search" type="search" placeholder="Search name or slug…" aria-label="Search">
+  <button id="reset">Reset</button>
+  <span id="count" class="count"></span>
+</section>
+
+<table id="board">
+  <thead id="thead"></thead>
+  <tbody id="tbody"></tbody>
+</table>
+
+<aside id="drawer" class="drawer" hidden>
+  <button id="close" class="close" aria-label="Close">×</button>
+  <div id="detail"></div>
+</aside>
+
+<script src="../data.js"></script>
+<script src="radar.js"></script>
+</body>
+</html>
